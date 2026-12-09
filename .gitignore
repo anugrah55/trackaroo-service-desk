@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+eval/outputs/
+.venv/
+node_modules/
+.env.*
+!.env.example
+.cache/
+*.log
+.DS_Store
