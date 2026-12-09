@@ -103,22 +103,18 @@ What Pitwall returns, one LLM call later:
 Rules where rules are reliable, **one** LLM call for language, tools for actions.
 
 ```mermaid
-flowchart LR
+flowchart TB
     T([📨 POST /process<br>thread JSON]) --> R1
 
     subgraph R1 [" 1 · Rules, 0 LLM "]
-      direction TB
-      a1[every customer phone]
-      a2[reg-number regex]
-      a3[injection patterns<br>EN · Hinglish · Devanagari]
-      a4[28-day calendar<br>Sundays + no-slot days marked]
+      a1["every customer phone · reg-number regex<br>injection patterns EN · Hinglish · Devanagari<br>28-day calendar, Sundays + no-slot days marked"]
     end
 
     R1 --> L1[🔎 customer_lookup<br>all phones in parallel, then reg]
     L1 --> LLM
 
     subgraph LLM [" 2 · One LLM call "]
-      direction TB
+      direction LR
       m1[Gemini 3.5 Flash-Lite<br>JSON mode · reasoning low]
       m2[intent · issue · mood<br>final slot · deadline<br>escalation · lead quotes<br>injection · why-quotes]
       m1 --> m2
@@ -127,17 +123,13 @@ flowchart LR
     LLM --> R2
 
     subgraph R2 [" 3 · Rules again "]
-      direction TB
-      b1[urgency from days to<br>slot / deadline / insurance expiry]
-      b2[escalation priority<br>legal > safety > angry]
-      b3[lead quotes must be verbatim]
-      b4[abstain if slot or car unclear]
+      b1["urgency from days to slot / deadline / insurance expiry<br>escalation priority legal > safety > angry<br>lead quotes must be verbatim · abstain if slot or car unclear"]
     end
 
     R2 --> ACT
 
     subgraph ACT [" 4 · Act "]
-      direction TB
+      direction LR
       c1[slot_availability] --> c2{free?}
       c2 -- yes --> c3[create_ticket + slot]
       c2 -- full / Sunday / vague --> c4[awaiting_customer<br>never book another slot]
