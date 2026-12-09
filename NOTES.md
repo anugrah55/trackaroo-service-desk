@@ -23,5 +23,5 @@ Deadline: Thu 10 Dec 2026 11:59 IST.
 
 ## Next (user actions)
 1. Render: New > Blueprint > pick this repo, set LLM_API_KEY. Live URL then serves / and /app.
-2. Export Claude Code sessions into ai-logs/ (/export), commit.
+2. ai-logs/: session export committed 2026-12-09; re-export near the end so later work is included.
 3. Make the repo public before submitting; fill the Google Form (SST email, repo, live URL).
