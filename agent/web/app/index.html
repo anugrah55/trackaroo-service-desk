@@ -282,6 +282,7 @@ function renderSide(r) {
     if (s.step === 'llm') txt = s.ok ? `LLM: ${s.model}` : `LLM failed: ${s.error}`;
     if (s.step === 'rules') txt = `rules: ${s.days_to_target ?? '—'} days to target${(s.injection_patterns || []).length ? ', injection pattern hit' : ''}`;
     if (s.step === 'slot') txt = s.slot ? `slot ${s.slot.slot_id}: ${s.slot.available ? s.slot.remaining + ' left' : 'FULL'}` : s.reason ? `slot: ${s.reason.replace('_', ' ')}` : `slot: ${s.error}`;
+    if (s.step === 'abstain') { txt = `abstained: ${s.reason}`; err = true; }
     if (s.step === 'create_ticket') txt = s.error ? `ticket: ${s.error}` : `ticket ${(s.ticket || {}).ticket_id || ''} (HTTP ${s.status}${(s.ticket || {}).idempotent_replay ? ', replay' : ''})`;
     return `<li class="${err ? 'err' : ''}">${esc(txt)}</li>`;
   }).join('');
