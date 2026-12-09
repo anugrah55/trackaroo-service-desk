@@ -181,7 +181,13 @@ async def _process(thread, tools, deadline, usage, trace) -> dict:
                 except ToolError as e:
                     step({"step": "slot", "error": str(e)})
 
-    needs_human = (not llm_ok) or x.get("intent_confidence") == "low"
+    # Abstain when the ticket can't be complete: a booking with no concrete day+window yet, or a
+    # multi-car customer whose car we can't pin down. Abstaining costs less than a confident guess.
+    ambiguous_slot = wants_slot and requested_slot is None
+    ambiguous_car = len(vehicles) > 1 and not chosen
+    needs_human = (not llm_ok) or x.get("intent_confidence") == "low" or ambiguous_slot or ambiguous_car
+    if ambiguous_slot or ambiguous_car:
+        step({"step": "abstain", "reason": "no concrete slot yet" if ambiguous_slot else "which car is unclear"})
     summary = (x.get("summary") or f"{intent} thread")[:200]
     key = _key(thread)
     body = {"thread_id": thread["thread_id"], "customer_id": (customer or {}).get("customer_id"),
