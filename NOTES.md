@@ -12,17 +12,17 @@ Deadline: Thu 10 Dec 2026 11:59 IST.
 - or `docker compose up` (agent :8000, tools :8081)
 
 ## Done
-- Agent: rules + 1 Gemini call (2.5 Flash, thinking off; fallback Flash-Lite, 3.5 Flash-Lite) + flaky-tool client with idempotent ticket.
-- Cockpit /app, landing / (name: Pitwall), HF Space packaging (deploy/), offline tests.
-- Dev runs: eval/runs/. Baseline field 0.965, intent F1 0.946; run 2 field 0.970.
-- Abstain rule: booking with no concrete slot, or multi-car customer with car unclear (matches all 3 acceptable_abstain labels, nothing else).
+- Agent: rules + 1 Gemini call + flaky-tool client with idempotent tickets. Primary gemini-3.5-flash-lite (effort low); fallbacks 2.5-flash, 3.5-flash, 2.5-flash-lite.
+- Final dev: intent F1 0.957, field 0.983, esc recall 1.0, 1 call, ~1965 tokens. Held-out (15, own labels): F1 1.0, field 0.982. results.json + eval/runs/ history.
+- Cockpit /app, landing / ("Pitwall"), README, DECISIONS (~1 page), offline tests (5 pass).
+- docker compose up verified; deploy/Dockerfile (Render) verified locally on PORT=10000.
+- HF Docker Spaces need PRO -> switched to Render (render.yaml blueprint).
 
 ## Known
-- D055 misses because D052 takes the last seat of S0118E earlier in the same run (labels assume initial slot state).
-- Gemini free tier: ~60 requests per full dev run; don't burn Flash quota with many reruns.
+- D055 miss: D052 takes the last seat of S0118E earlier in the run (labels assume initial slot state).
+- Gemini 3.5 Flash free tier ~20 req/day; 2.5 Flash-Lite daily cap also hit on 2026-12-09.
 
-## Next
-1. Hand-label ~15 unlabelled threads (held-out) and score them.
-2. results.json + DECISIONS.md.
-3. Deploy HF Space (anugrah55/pitwall), user adds LLM_API_KEY secret.
-4. ai-logs/ (user exports sessions), final NOTES.
+## Next (user actions)
+1. Render: New > Blueprint > pick this repo, set LLM_API_KEY. Live URL then serves / and /app.
+2. Export Claude Code sessions into ai-logs/ (/export), commit.
+3. Make the repo public before submitting; fill the Google Form (SST email, repo, live URL).
