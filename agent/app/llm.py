@@ -142,7 +142,7 @@ async def complete_json(system: str, user: str, deadline: float, usage: dict) ->
                         break  # next model in the chain
                     await asyncio.sleep(wait + random.random())
                     continue
-                if r.status_code == 400 and effort and "reasoning" in r.text.lower():
+                if r.status_code == 400 and effort and re.search(r"reasoning|thinking", r.text, re.I):
                     effort = ""  # model doesn't take the knob; retry without it
                     continue
                 if r.status_code >= 500:
@@ -154,9 +154,12 @@ async def complete_json(system: str, user: str, deadline: float, usage: dict) ->
                     break
                 j = r.json()
                 u = j.get("usage") or {}
+                pt = int(u.get("prompt_tokens") or 0)
+                # Gemini leaves thinking tokens out of completion_tokens but counts them in total.
+                ct = max(int(u.get("completion_tokens") or 0), int(u.get("total_tokens") or 0) - pt)
                 usage["llm_calls"] += 1
-                usage["prompt_tokens"] += int(u.get("prompt_tokens") or 0)
-                usage["completion_tokens"] += int(u.get("completion_tokens") or 0)
+                usage["prompt_tokens"] += pt
+                usage["completion_tokens"] += ct
                 content = (j.get("choices") or [{}])[0].get("message", {}).get("content") or ""
                 try:
                     data = parse_json(content)
@@ -166,7 +169,6 @@ async def complete_json(system: str, user: str, deadline: float, usage: dict) ->
                 if cache_path:
                     cache_path.parent.mkdir(parents=True, exist_ok=True)
                     cache_path.write_text(json.dumps({"model": model, "data": data, "usage": {
-                        "prompt_tokens": int(u.get("prompt_tokens") or 0),
-                        "completion_tokens": int(u.get("completion_tokens") or 0)}}))
+                        "prompt_tokens": pt, "completion_tokens": ct}}))
                 return data, model
     raise LLMUnavailable("; ".join(errors) or "no model available")
