@@ -114,4 +114,13 @@ async def cockpit():
     return FileResponse(WEB / "app" / "index.html")
 
 
+@app.get("/static/results.json")
+async def results():
+    # Measured dev numbers for the landing page: repo root locally, copied into web/ in Docker.
+    for p in (WEB.parent.parent / "results.json", WEB / "results.json"):
+        if p.exists():
+            return FileResponse(p)
+    raise HTTPException(404, "no results.json")
+
+
 app.mount("/static", StaticFiles(directory=WEB), name="static")
