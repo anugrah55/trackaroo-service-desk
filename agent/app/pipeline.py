@@ -77,6 +77,7 @@ async def _process(thread, tools, deadline, usage, trace) -> dict:
     except ToolError:
         customer, how = None, ""
     step({"step": "customer_lookup", "found": bool(customer), "via": how})
+    trace["customer_name"] = (customer or {}).get("name")
 
     # 2. One LLM call.
     llm_ok, model = True, None
@@ -100,6 +101,7 @@ async def _process(thread, tools, deadline, usage, trace) -> dict:
                 customer = None
             if customer:
                 step({"step": "customer_lookup", "found": True, "via": f"reg {reg} (from LLM)"})
+                trace["customer_name"] = customer.get("name")
 
     # 3. Normalise and apply rules.
     intent = rules.pick(x.get("intent"), rules.INTENTS, "other")

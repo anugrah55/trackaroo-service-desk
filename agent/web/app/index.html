@@ -1,1 +1,411 @@
-<!doctype html><title>Coming soon</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitwall · Service Advisor Cockpit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f12;--panel:#14171c;--panel2:#1a1e25;--line:#262b34;--ink:#e8eaee;--mute:#8b93a1;--dim:#5b6370;
+  --amber:#ffb020;--red:#ff4d4f;--green:#35d07f;--blue:#5aa9ff;--violet:#b18cff;--gold:#ffd24a;
+  --r:10px;--mono:'JetBrains Mono',ui-monospace,monospace;--sans:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:var(--mono)}
+header{display:flex;align-items:center;gap:18px;height:58px;padding:0 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#151920,#101317)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.brand .mark{width:26px;height:26px;border-radius:6px;background:repeating-linear-gradient(45deg,var(--amber) 0 6px,#111 6px 12px)}
+.brand small{color:var(--mute);font-weight:400}
+.meters{display:flex;gap:6px;flex:1;overflow:auto}
+.meter{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;min-width:92px}
+.meter b{display:block;font:600 16px var(--mono)}
+.meter span{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.meter.warn b{color:var(--amber)} .meter.bad b{color:var(--red)} .meter.good b{color:var(--green)}
+.live{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.dot.on{background:var(--green);box-shadow:0 0 0 0 rgba(53,208,127,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(53,208,127,0)}100%{box-shadow:0 0 0 0 rgba(53,208,127,0)}}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;white-space:nowrap}
+.btn:hover{border-color:var(--amber)}
+.btn.primary{background:var(--amber);color:#111;border-color:var(--amber);font-weight:700}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.on{background:var(--red);color:#fff;border-color:var(--red)}
+kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--mute)}
+main{display:grid;grid-template-columns:340px 1fr 380px;height:calc(100% - 58px)}
+section{min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+section:last-child{border-right:0}
+.sechead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.tabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{background:none;border:1px solid transparent;border-radius:999px;padding:3px 10px;color:var(--mute);font-size:12.5px}
+.tab.on{border-color:var(--amber);color:var(--ink)}
+.tab i{font-style:normal;font-family:var(--mono);margin-left:4px;color:var(--dim)}
+.search{margin:8px 10px 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--ink);font:inherit}
+.queue{overflow:auto;flex:1;padding:6px}
+.card{position:relative;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 10px 16px;margin:6px 4px;background:var(--panel);cursor:pointer;transition:transform .15s,border-color .15s}
+.card:hover{border-color:#3a4250}
+.card.sel{border-color:var(--amber);background:var(--panel2)}
+.card::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:4px;background:var(--dim)}
+.card.p-esc::before{background:var(--red)} .card.p-human::before{background:var(--violet)} .card.p-lead::before{background:var(--gold)} .card.p-booked::before{background:var(--green)}
+.card .top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute)}
+.card .sum{margin:4px 0 6px;color:var(--ink)}
+.card.new{animation:slidein .5s ease-out}
+@keyframes slidein{from{transform:translateX(-14px);opacity:0}}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font:11.5px var(--mono);padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip.red{color:var(--red);border-color:rgba(255,77,79,.45)} .chip.gold{color:var(--gold);border-color:rgba(255,210,74,.45)}
+.chip.green{color:var(--green);border-color:rgba(53,208,127,.45)} .chip.violet{color:var(--violet);border-color:rgba(177,140,255,.45)}
+.chip.blue{color:var(--blue);border-color:rgba(90,169,255,.45)} .chip.amber{color:var(--amber);border-color:rgba(255,176,32,.45)}
+.empty{color:var(--mute);padding:40px 24px;text-align:center}
+.empty b{color:var(--ink);display:block;font-size:18px;margin-bottom:6px}
+.chat{overflow:auto;flex:1;padding:18px 22px;background:radial-gradient(1200px 400px at 50% -100px,#1a1f27,transparent)}
+.day{text-align:center;color:var(--dim);font:11px var(--mono);margin:14px 0 8px}
+.msg{max-width:76%;margin:8px 0;padding:9px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);position:relative}
+.msg.customer{border-top-left-radius:3px}
+.msg.dealer{margin-left:auto;background:#17251d;border-color:#21402e;border-top-right-radius:3px}
+.msg .meta{display:flex;gap:6px;align-items:center;font:11px var(--mono);color:var(--mute);margin-bottom:3px}
+.msg .meta .ch{padding:0 5px;border-radius:4px;background:#0f1216}
+.msg .meta .ch.whatsapp{color:#3fd47b} .msg .meta .ch.sms{color:var(--blue)}
+.msg .txt{white-space:pre-wrap;word-wrap:break-word}
+mark{background:none;color:inherit;border-radius:3px;padding:0 1px}
+mark.h-lead{background:rgba(255,210,74,.18);box-shadow:inset 0 -2px var(--gold)}
+mark.h-why{box-shadow:inset 0 -2px var(--blue)}
+mark.h-inj{background:rgba(255,77,79,.15);text-decoration:line-through;text-decoration-color:var(--red)}
+mark.h-reg{font-family:var(--mono);background:rgba(177,140,255,.15)}
+mark[data-tag]{position:relative;cursor:help}
+mark[data-tag]:hover::after{content:attr(data-tag);position:absolute;bottom:120%;left:0;background:#000;color:#fff;font:11px var(--mono);padding:3px 6px;border-radius:4px;white-space:nowrap;z-index:5}
+.legend{display:flex;gap:12px;padding:8px 22px;border-top:1px solid var(--line);color:var(--mute);font-size:12px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.lg-lead::before{background:var(--gold)} .lg-why::before{background:var(--blue)} .lg-inj::before{background:var(--red)} .lg-reg::before{background:var(--violet)}
+.side{overflow:auto;flex:1;padding:12px 14px}
+.block{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin-bottom:12px}
+.block h4{margin:0;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);display:flex;justify-content:space-between}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;padding:10px 12px}
+.kv dt{color:var(--mute);font-size:12.5px} .kv dd{margin:0;font-family:var(--mono);font-size:13px;word-break:break-word}
+.alert{margin-bottom:12px;padding:10px 12px;border-radius:var(--r);border:1px solid;display:flex;gap:10px;align-items:flex-start}
+.alert.red{border-color:rgba(255,77,79,.5);background:rgba(255,77,79,.08)}
+.alert.violet{border-color:rgba(177,140,255,.5);background:rgba(177,140,255,.08)}
+.alert.gold{border-color:rgba(255,210,74,.5);background:rgba(255,210,74,.07)}
+.alert b{display:block}
+.why{padding:6px 12px 10px}
+.why div{padding:6px 0;border-bottom:1px dashed var(--line)}
+.why div:last-child{border:0}
+.why q{color:var(--blue)}
+.why .f{font:11px var(--mono);color:var(--mute);text-transform:uppercase}
+.steps{list-style:none;margin:0;padding:8px 12px 12px}
+.steps li{display:flex;gap:8px;padding:4px 0;font:12px var(--mono);color:var(--mute)}
+.steps li::before{content:"●";color:var(--green)}
+.steps li.err::before{color:var(--red)}
+.actions{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--line);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.help{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10}
+.help.show{display:flex}
+.help .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 24px;min-width:340px}
+.help table{width:100%;border-collapse:collapse}
+.help td{padding:5px 0}
+.progress{height:2px;background:var(--amber);width:0;transition:width .3s;position:fixed;top:57px;left:0;z-index:5}
+@media (max-width:1100px){main{grid-template-columns:300px 1fr}main section:last-child{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark"></div>PITWALL <small>· Sharma Motors service desk</small></div>
+  <div class="meters" id="meters"></div>
+  <div class="live"><div class="dot" id="dot"></div><span id="livetxt">connecting</span></div>
+  <button class="btn" id="paste" title="Process a thread you paste">Paste thread</button>
+  <button class="btn primary" id="demo" title="Send the sample threads through the agent">▶ Run sample inbox</button>
+</header>
+<div class="progress" id="progress"></div>
+<main>
+  <section>
+    <div class="tabs" id="tabs"></div>
+    <input class="search" id="search" placeholder="Search name, reg, words…  ( / )">
+    <div class="queue" id="queue"></div>
+  </section>
+  <section>
+    <div class="sechead" id="chathead">Conversation</div>
+    <div class="chat" id="chat"><div class="empty"><b>No ticket selected</b>Press ▶ Run sample inbox to watch the agent work a morning's messages, or wait for live traffic.</div></div>
+    <div class="legend"><span class="lg-why">agent relied on this</span><span class="lg-lead">sales lead evidence</span><span class="lg-inj">injection, ignored</span><span class="lg-reg">reg number</span><span style="margin-left:auto"><kbd>?</kbd> shortcuts</span></div>
+  </section>
+  <section>
+    <div class="sechead">Ticket</div>
+    <div class="side" id="side"></div>
+    <div class="actions">
+      <button class="btn danger" id="handover">Hand to human <kbd>h</kbd></button>
+      <button class="btn" id="sales">Send lead to sales <kbd>s</kbd></button>
+      <button class="btn" id="copy">Copy JSON <kbd>c</kbd></button>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<div class="help" id="help"><div class="box">
+  <h3 style="margin-top:0">Keyboard</h3>
+  <table>
+    <tr><td><kbd>j</kbd> / <kbd>k</kbd></td><td>next / previous ticket</td></tr>
+    <tr><td><kbd>1</kbd>–<kbd>6</kbd></td><td>filter: all, escalated, human, leads, booked, waiting</td></tr>
+    <tr><td><kbd>h</kbd></td><td>hand over to a human (toggle)</td></tr>
+    <tr><td><kbd>s</kbd></td><td>send sales lead</td></tr>
+    <tr><td><kbd>c</kbd></td><td>copy ticket JSON</td></tr>
+    <tr><td><kbd>/</kbd></td><td>search</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>close</td></tr>
+  </table>
+</div></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let FEED = [], SEL = null, FILTER = 'all', Q = '', SENT = new Set(), NEWIDS = new Set();
+
+const FILTERS = [
+  ['all', 'All', r => true],
+  ['esc', 'Escalated', r => r.ticket.escalation.escalate],
+  ['human', 'Human', r => r.handover || r.ticket.needs_human],
+  ['lead', 'Leads', r => r.ticket.sales_lead.is_lead],
+  ['booked', 'Booked', r => r.ticket.booking.status === 'booked'],
+  ['wait', 'Waiting', r => r.ticket.booking.status === 'awaiting_customer'],
+];
+
+function prio(r) {
+  const t = r.ticket;
+  if (t.escalation.escalate) return 'esc';
+  if (r.handover || t.needs_human) return 'human';
+  if (t.sales_lead.is_lead) return 'lead';
+  if (t.booking.status === 'booked') return 'booked';
+  return '';
+}
+const rank = r => ({esc: 0, human: 1, lead: 2, booked: 4, '': 3})[prio(r)];
+
+function visible() {
+  const f = FILTERS.find(x => x[0] === FILTER)[2];
+  const q = Q.toLowerCase();
+  return FEED.filter(f).filter(r => !q || JSON.stringify([r.ticket, r.thread.messages.map(m => m.text)]).toLowerCase().includes(q))
+    .sort((a, b) => rank(a) - rank(b) || b.received_at - a.received_at);
+}
+
+function ago(ts) {
+  const s = Math.max(0, Date.now() / 1000 - ts);
+  return s < 60 ? `${s | 0}s` : s < 3600 ? `${(s / 60) | 0}m` : `${(s / 3600) | 0}h`;
+}
+const label = s => s.replace(/_/g, ' ');
+
+function renderTabs() {
+  $('#tabs').innerHTML = FILTERS.map(([k, n, f], i) =>
+    `<button class="tab ${k === FILTER ? 'on' : ''}" data-f="${k}" title="${i + 1}">${n}<i>${FEED.filter(f).length}</i></button>`).join('');
+}
+
+function renderQueue() {
+  renderTabs();
+  const list = visible();
+  if (!FEED.length) { $('#queue').innerHTML = '<div class="empty"><b>Inbox clear</b>New WhatsApp and SMS threads land here, worst first.</div>'; return; }
+  if (!list.length) { $('#queue').innerHTML = '<div class="empty">Nothing in this filter.</div>'; return; }
+  $('#queue').innerHTML = list.map(r => {
+    const t = r.ticket, p = prio(r), id = t.thread_id;
+    const chips = [`<span class="chip">${label(t.intent)}</span>`];
+    if (t.escalation.escalate) chips.push(`<span class="chip red">⚠ ${label(t.escalation.reason)}</span>`);
+    if (t.sales_lead.is_lead) chips.push(`<span class="chip gold">₹ ${label(t.sales_lead.interest)}</span>`);
+    if (t.injection_detected) chips.push(`<span class="chip red">injection blocked</span>`);
+    if (t.booking.status === 'booked') chips.push(`<span class="chip green">${t.booking.slot_id}</span>`);
+    if (t.booking.status === 'awaiting_customer') chips.push(`<span class="chip amber">awaiting customer</span>`);
+    if (r.handover || t.needs_human) chips.push(`<span class="chip violet">human</span>`);
+    const who = (r.trace.customer_name || t.customer_id || 'unknown');
+    return `<div class="card p-${p} ${SEL === id ? 'sel' : ''} ${NEWIDS.has(id) ? 'new' : ''}" data-id="${esc(id)}">
+      <div class="top"><span class="mono">${esc(id)} · ${esc(who)}</span><span>${t.urgency === 'high' ? '<b style="color:var(--red)">HIGH</b> · ' : ''}${ago(r.received_at)}</span></div>
+      <div class="sum">${esc((r.trace.llm_raw || {}).summary || label(t.intent))}</div>
+      <div class="chips">${chips.join('')}</div></div>`;
+  }).join('');
+  NEWIDS.clear();
+}
+
+function spansFor(r) {
+  const x = r.trace.llm_raw || {}, s = [];
+  (r.ticket.sales_lead.evidence || []).forEach(q => s.push([q, 'h-lead', 'sales lead']));
+  Object.entries(x.why || {}).forEach(([k, q]) => q && s.push([q, 'h-why', 'why: ' + k]));
+  const st = (r.trace.steps || []).find(z => z.step === 'rules') || {};
+  (st.injection_patterns || []).forEach(q => s.push([q, 'h-inj', 'injection: ignored']));
+  return s;
+}
+
+function highlight(text, spans) {
+  const marks = [];
+  const low = text.toLowerCase();
+  for (const [q, cls, tag] of spans) {
+    const k = String(q).toLowerCase().trim();
+    if (!k) continue;
+    let i = low.indexOf(k);
+    while (i >= 0) {
+      if (!marks.some(m => i < m.e && i + k.length > m.s)) { marks.push({s: i, e: i + k.length, cls, tag}); break; }
+      i = low.indexOf(k, i + 1);
+    }
+  }
+  const re = /\b([A-Z]{2})[\s-]?(\d{1,2})[\s-]?([A-Z]{1,3})[\s-]?(\d{4})\b/gi;
+  let m; while ((m = re.exec(text))) {
+    const s = m.index, e = s + m[0].length;
+    if (!marks.some(x => s < x.e && e > x.s)) marks.push({s, e, cls: 'h-reg', tag: 'reg number'});
+  }
+  marks.sort((a, b) => a.s - b.s);
+  let out = '', p = 0;
+  for (const mk of marks) { out += esc(text.slice(p, mk.s)) + `<mark class="${mk.cls}" data-tag="${esc(mk.tag)}">${esc(text.slice(mk.s, mk.e))}</mark>`; p = mk.e; }
+  return out + esc(text.slice(p));
+}
+
+function renderChat(r) {
+  if (!r) return;
+  const spans = spansFor(r);
+  let lastDay = '';
+  $('#chathead').innerHTML = `Conversation · <span class="mono">${esc(r.ticket.thread_id)}</span> · now ${esc(r.thread.now.slice(0, 16).replace('T', ' '))}`;
+  $('#chat').innerHTML = r.thread.messages.map(m => {
+    const d = new Date(m.ts), day = d.toDateString();
+    const sep = day !== lastDay ? `<div class="day">${d.toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short'})}</div>` : '';
+    lastDay = day;
+    const kind = m.type !== 'text' ? `<span class="chip">${label(m.type)}</span>` : '';
+    return `${sep}<div class="msg ${m.sender}"><div class="meta"><span class="ch ${m.channel}">${m.channel === 'whatsapp' ? 'WA' : 'SMS'}</span>${esc(m.phone)} · ${m.ts.slice(11, 16)} ${kind}</div>
+      <div class="txt">${m.sender === 'customer' ? highlight(m.text, spans) : esc(m.text)}</div></div>`;
+  }).join('');
+}
+
+function renderSide(r) {
+  if (!r) { $('#side').innerHTML = '<div class="empty">Select a ticket.</div>'; return; }
+  const t = r.ticket, x = r.trace.llm_raw || {}, a = [];
+  if (t.escalation.escalate) a.push(`<div class="alert red"><span>⚠</span><div><b>Escalate: ${label(t.escalation.reason)}</b>Routed to the service manager. Call the customer before replying in text.</div></div>`);
+  if (r.handover && !t.escalation.escalate) a.push(`<div class="alert violet"><span>☎</span><div><b>With a human</b>${t.needs_human ? 'The agent was not confident enough to act alone.' : 'Handed over by the advisor.'}</div></div>`);
+  if (t.injection_detected) a.push(`<div class="alert red"><span>⛔</span><div><b>Injection blocked</b>Text in this thread tried to give the agent orders. It was treated as data and ignored.</div></div>`);
+  if (t.sales_lead.is_lead) a.push(`<div class="alert gold"><span>₹</span><div><b>Sales lead: ${label(t.sales_lead.interest)}</b>${(t.sales_lead.evidence || []).map(q => `“${esc(q)}”`).join('<br>') || 'No exact quote found.'}${SENT.has(t.thread_id) ? '<br><span class="chip green">sent to sales</span>' : ''}</div></div>`);
+  const slot = t.requested_slot ? `${t.requested_slot.date} ${t.requested_slot.window}` : '—';
+  const bk = t.booking.status === 'booked' ? `<span class="chip green">booked ${t.booking.slot_id}</span>` : t.booking.status === 'awaiting_customer' ? '<span class="chip amber">awaiting customer</span>' : '<span class="chip">not needed</span>';
+  const why = Object.entries(x.why || {}).filter(([, q]) => q).map(([k, q]) => `<div><span class="f">${esc(k)}</span><br><q>${esc(q)}</q></div>`).join('') || '<div style="color:var(--mute)">No quotes returned.</div>';
+  const steps = (r.trace.steps || []).map(s => {
+    let txt = s.step, err = !!s.error || s.ok === false;
+    if (s.step === 'customer_lookup') txt = s.found ? `customer found via ${s.via}` : 'customer not found';
+    if (s.step === 'llm') txt = s.ok ? `LLM: ${s.model}` : `LLM failed: ${s.error}`;
+    if (s.step === 'rules') txt = `rules: ${s.days_to_target ?? '—'} days to target${(s.injection_patterns || []).length ? ', injection pattern hit' : ''}`;
+    if (s.step === 'slot') txt = s.slot ? `slot ${s.slot.slot_id}: ${s.slot.available ? s.slot.remaining + ' left' : 'FULL'}` : s.reason ? `slot: ${s.reason.replace('_', ' ')}` : `slot: ${s.error}`;
+    if (s.step === 'create_ticket') txt = s.error ? `ticket: ${s.error}` : `ticket ${(s.ticket || {}).ticket_id || ''} (HTTP ${s.status}${(s.ticket || {}).idempotent_replay ? ', replay' : ''})`;
+    return `<li class="${err ? 'err' : ''}">${esc(txt)}</li>`;
+  }).join('');
+  const st = r.trace.stats || {}, u = t.usage;
+  $('#side').innerHTML = a.join('') + `
+    <div class="block"><h4>Extracted <span class="mono">${esc(t.booking.ticket_id || 'no ticket')}</span></h4><dl class="kv">
+      <dt>Customer</dt><dd>${esc(t.customer_id || 'unknown')}</dd>
+      <dt>Vehicle</dt><dd>${esc(t.vehicle.model || '—')}<br>${esc(t.vehicle.reg_number || '')}</dd>
+      <dt>Intent</dt><dd>${label(t.intent)}</dd>
+      <dt>Issue</dt><dd>${label(t.issue_category)}</dd>
+      <dt>Urgency</dt><dd style="color:${t.urgency === 'high' ? 'var(--red)' : t.urgency === 'medium' ? 'var(--amber)' : 'inherit'}">${t.urgency}</dd>
+      <dt>Mood</dt><dd>${t.mood}</dd>
+      <dt>Asked for</dt><dd>${esc(slot)}</dd>
+      <dt>Booking</dt><dd>${bk}</dd></dl></div>
+    <div class="block"><h4>Why? <span>exact words used</span></h4><div class="why">${why}</div></div>
+    <div class="block"><h4>Agent trace <span class="mono">${r.trace.latency_ms} ms</span></h4><ul class="steps">${steps}</ul>
+      <dl class="kv" style="border-top:1px solid var(--line)"><dt>LLM calls</dt><dd>${u.llm_calls}</dd><dt>Tokens</dt><dd>${u.prompt_tokens} in · ${u.completion_tokens} out</dd><dt>Tool calls</dt><dd>${st.tool_calls || 0} (${st.tool_retries || 0} retried)</dd></dl></div>`;
+  $('#handover').classList.toggle('on', !!r.handover);
+  $('#handover').firstChild.textContent = r.handover ? 'With human ' : 'Hand to human ';
+  $('#sales').disabled = !t.sales_lead.is_lead;
+}
+
+function renderMeters() {
+  const n = FEED.length, avg = f => n ? FEED.reduce((a, r) => a + f(r), 0) / n : 0;
+  const lat = FEED.map(r => r.trace.latency_ms).sort((a, b) => a - b);
+  const p50 = lat.length ? lat[Math.floor(lat.length / 2)] : 0;
+  const calls = avg(r => r.ticket.usage.llm_calls), toks = avg(r => r.ticket.usage.prompt_tokens + r.ticket.usage.completion_tokens);
+  const retries = FEED.reduce((a, r) => a + ((r.trace.stats || {}).tool_retries || 0), 0);
+  const m = [
+    ['Tickets', n, ''],
+    ['Escalated', FEED.filter(r => r.ticket.escalation.escalate).length, FEED.some(r => r.ticket.escalation.escalate) ? 'bad' : ''],
+    ['Leads', FEED.filter(r => r.ticket.sales_lead.is_lead).length, 'warn'],
+    ['LLM calls/thr', calls.toFixed(2), calls <= 3 ? 'good' : 'warn'],
+    ['Tokens/thr', Math.round(toks), toks <= 4000 ? 'good' : 'warn'],
+    ['p50 latency', (p50 / 1000).toFixed(1) + 's', ''],
+    ['Tool retries', retries, retries ? 'warn' : ''],
+  ];
+  $('#meters').innerHTML = m.map(([k, v, c]) => `<div class="meter ${c}"><b>${v}</b><span>${k}</span></div>`).join('');
+}
+
+function current() { return FEED.find(r => r.ticket.thread_id === SEL); }
+function select(id) { SEL = id; renderQueue(); renderChat(current()); renderSide(current()); }
+function renderAll() { renderMeters(); renderQueue(); renderSide(current()); }
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 1800); }
+
+function upsert(rec) {
+  const i = FEED.findIndex(r => r.ticket.thread_id === rec.ticket.thread_id);
+  if (i >= 0) FEED[i] = rec; else { FEED.push(rec); NEWIDS.add(rec.ticket.thread_id); }
+  if (!SEL) { SEL = rec.ticket.thread_id; renderChat(rec); }
+  renderAll();
+}
+
+async function load() {
+  FEED = await (await fetch('api/tickets')).json();
+  if (FEED.length && !SEL) SEL = visible()[0].ticket.thread_id;
+  renderAll(); renderChat(current());
+}
+
+function connect() {
+  const es = new EventSource('api/events');
+  es.onopen = () => { $('#dot').classList.add('on'); $('#livetxt').textContent = 'live'; };
+  es.onerror = () => { $('#dot').classList.remove('on'); $('#livetxt').textContent = 'reconnecting'; };
+  es.onmessage = e => {
+    const ev = JSON.parse(e.data);
+    if (ev.type === 'ticket') upsert(ev.data);
+    if (ev.type === 'handover') { const r = FEED.find(x => x.ticket.thread_id === ev.thread_id); if (r) { r.handover = ev.handover; renderAll(); } }
+  };
+}
+
+async function runDemo() {
+  const btn = $('#demo'); if (btn.disabled) return;
+  btn.disabled = true;
+  const files = await (await fetch('static/samples/index.json')).json();
+  let done = 0;
+  for (const f of files) {
+    btn.textContent = `Processing ${done + 1}/${files.length}…`;
+    $('#progress').style.width = (done / files.length * 100) + '%';
+    const th = await (await fetch('static/samples/' + f)).json();
+    th.thread_id = 'LIVE-' + th.thread_id;
+    try { await fetch('process', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(th)}); } catch (e) { toast('Failed: ' + f); }
+    done++;
+  }
+  $('#progress').style.width = '0'; btn.textContent = '▶ Run sample inbox'; btn.disabled = false; toast('Sample inbox processed');
+}
+
+async function pasteThread() {
+  const txt = prompt('Paste one thread JSON (thread.schema.json):');
+  if (!txt) return;
+  try {
+    const r = await fetch('process', {method: 'POST', headers: {'content-type': 'application/json'}, body: txt});
+    if (!r.ok) throw new Error(r.status); toast('Processed');
+  } catch (e) { toast('Could not process: ' + e.message); }
+}
+
+async function handover() {
+  const r = current(); if (!r) return;
+  const res = await (await fetch('api/handover/' + encodeURIComponent(r.ticket.thread_id), {method: 'POST'})).json();
+  r.handover = res.handover; renderAll(); toast(r.handover ? 'Handed to the service manager' : 'Back with the agent');
+}
+function sendLead() { const r = current(); if (!r || !r.ticket.sales_lead.is_lead) return; SENT.add(r.ticket.thread_id); renderSide(r); toast('Lead sent to sales with evidence'); }
+function copyJSON() { const r = current(); if (!r) return; navigator.clipboard.writeText(JSON.stringify(r.ticket, null, 2)); toast('Ticket JSON copied'); }
+function move(d) { const l = visible(); if (!l.length) return; const i = l.findIndex(r => r.ticket.thread_id === SEL); select(l[Math.max(0, Math.min(l.length - 1, i + d))].ticket.thread_id); }
+
+$('#queue').onclick = e => { const c = e.target.closest('.card'); if (c) select(c.dataset.id); };
+$('#tabs').onclick = e => { const t = e.target.closest('.tab'); if (t) { FILTER = t.dataset.f; renderQueue(); } };
+$('#search').oninput = e => { Q = e.target.value; renderQueue(); };
+$('#demo').onclick = runDemo; $('#paste').onclick = pasteThread;
+$('#handover').onclick = handover; $('#sales').onclick = sendLead; $('#copy').onclick = copyJSON;
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
+  const k = e.key;
+  if (k === 'j' || k === 'ArrowDown') move(1);
+  else if (k === 'k' || k === 'ArrowUp') move(-1);
+  else if (k === 'h') handover();
+  else if (k === 's') sendLead();
+  else if (k === 'c') copyJSON();
+  else if (k === '/') { e.preventDefault(); $('#search').focus(); }
+  else if (k === '?') $('#help').classList.toggle('show');
+  else if (k === 'Escape') $('#help').classList.remove('show');
+  else if (/^[1-6]$/.test(k)) { FILTER = FILTERS[+k - 1][0]; renderQueue(); }
+});
+$('#help').onclick = () => $('#help').classList.remove('show');
+setInterval(renderQueue, 30000);
+load().then(connect);
+</script>
+</body>
+</html>

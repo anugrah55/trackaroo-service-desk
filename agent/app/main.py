@@ -20,7 +20,8 @@ from .pipeline import _key, process  # noqa: E402
 WEB = Path(__file__).resolve().parent.parent / "web"
 app = FastAPI(title="Trackaroo Service Desk Agent")
 
-RESULTS: dict[str, dict] = {}        # idempotency of /process itself: same thread -> same ticket
+# No result cache: a re-POST re-runs the pipeline, and create_ticket's Idempotency-Key makes
+# that safe (the tool server replays the stored ticket, or makes one if it was reset).
 INFLIGHT: dict[str, asyncio.Future] = {}
 FEED: list[dict] = []                # cockpit queue, newest last
 LISTENERS: set[asyncio.Queue] = set()
@@ -43,8 +44,6 @@ async def process_thread(request: Request):
     if not isinstance(thread, dict) or "messages" not in thread or "thread_id" not in thread:
         raise HTTPException(400, "body must be a thread (see thread.schema.json)")
     key = _key(thread)
-    if key in RESULTS:
-        return RESULTS[key]["ticket"]
     if key in INFLIGHT:  # concurrent duplicate POST: wait for the first one
         return (await INFLIGHT[key])["ticket"]
     fut = asyncio.get_running_loop().create_future()
@@ -53,7 +52,6 @@ async def process_thread(request: Request):
         ticket, trace = await process(thread)
         rec = {"ticket": ticket, "trace": trace, "thread": thread, "received_at": time.time(),
                "handover": ticket["escalation"]["escalate"] or ticket["needs_human"]}
-        RESULTS[key] = rec
         FEED.append(rec)
         del FEED[:-500]
         fut.set_result(rec)
