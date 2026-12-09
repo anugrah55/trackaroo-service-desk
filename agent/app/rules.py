@@ -116,3 +116,29 @@ def top_escalation(reasons) -> str:
         if r in rs:
             return r
     return "none"
+
+
+# Canonical names for common Indian models, used only when the customer is not in the DB and
+# the LLM did not give a "Make Model". Keyword -> canonical.
+MODELS = {
+    "swift": "Maruti Swift", "dzire": "Maruti Dzire", "baleno": "Maruti Baleno", "brezza": "Maruti Brezza",
+    "ertiga": "Maruti Ertiga", "wagon r": "Maruti Wagon R", "wagonr": "Maruti Wagon R", "alto": "Maruti Alto",
+    "ciaz": "Maruti Ciaz", "grand vitara": "Maruti Grand Vitara", "fronx": "Maruti Fronx", "xl6": "Maruti XL6",
+    "creta": "Hyundai Creta", "venue": "Hyundai Venue", "i20": "Hyundai i20", "verna": "Hyundai Verna",
+    "alcazar": "Hyundai Alcazar", "exter": "Hyundai Exter", "grand i10": "Hyundai Grand i10 Nios",
+    "nexon": "Tata Nexon", "punch": "Tata Punch", "harrier": "Tata Harrier", "safari": "Tata Safari",
+    "tiago": "Tata Tiago", "altroz": "Tata Altroz", "tigor": "Tata Tigor",
+    "xuv700": "Mahindra XUV700", "xuv 700": "Mahindra XUV700", "xuv300": "Mahindra XUV300", "thar": "Mahindra Thar",
+    "scorpio": "Mahindra Scorpio", "bolero": "Mahindra Bolero",
+    "seltos": "Kia Seltos", "sonet": "Kia Sonet", "carens": "Kia Carens",
+    "innova": "Toyota Innova Crysta", "fortuner": "Toyota Fortuner", "glanza": "Toyota Glanza",
+    "hyryder": "Toyota Urban Cruiser Hyryder", "honda city": "Honda City", "amaze": "Honda Amaze", "elevate": "Honda Elevate",
+    "hector": "MG Hector", "astor": "MG Astor", "zs ev": "MG ZS EV", "kushaq": "Skoda Kushaq", "slavia": "Skoda Slavia",
+    "taigun": "Volkswagen Taigun", "virtus": "Volkswagen Virtus", "kwid": "Renault Kwid", "magnite": "Nissan Magnite",
+}
+
+
+def model_from_text(text: str) -> str | None:
+    low = text.lower()
+    hits = [(low.find(k), v) for k, v in MODELS.items() if re.search(r"\b" + re.escape(k) + r"\b", low)]
+    return min(hits)[1] if hits else None

@@ -56,7 +56,7 @@ _cooldown: dict[str, float] = {}
 
 def config() -> dict:
     provider = os.getenv("LLM_PROVIDER", "gemini").lower()
-    models = [os.getenv("LLM_MODEL", "gemini-2.5-flash")]
+    models = [os.getenv("LLM_MODEL", "gemini-3.5-flash-lite")]
     models += [m.strip() for m in os.getenv("LLM_FALLBACK_MODEL", "").split(",") if m.strip()]
     return {
         "provider": provider,

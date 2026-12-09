@@ -125,7 +125,7 @@ async def _process(thread, tools, deadline, usage, trace) -> dict:
     if chosen:
         vehicle = {"model": chosen["model"], "reg_number": rules.norm_reg(chosen["reg_number"])}
     elif not customer:
-        vehicle = {"model": x.get("vehicle_model_text") or None,
+        vehicle = {"model": x.get("vehicle_model_text") or rules.model_from_text(ctext),
                    "reg_number": want or (regs[0] if regs else None)}
 
     # Requested slot
