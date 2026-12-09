@@ -34,9 +34,12 @@ class Tools:
         attempt = 0
         while True:
             attempt += 1
+            left = self.deadline - time.monotonic()
+            if left < 2:
+                raise ToolError(f"{path}: out of time")
             self.stats["tool_calls"] = self.stats.get("tool_calls", 0) + 1
             try:
-                r = await self.client.request(method, path, **kw)
+                r = await self.client.request(method, path, timeout=min(10.0, left - 1), **kw)
                 if r.status_code not in RETRYABLE:
                     return r
                 self.stats["tool_retries"] = self.stats.get("tool_retries", 0) + 1

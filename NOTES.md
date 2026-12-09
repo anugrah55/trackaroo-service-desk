@@ -1,6 +1,5 @@
 # Notes (done / next)
 
-Plan: ~/.claude/plans/cozy-kindling-lemon-of-8b3a1d4d-825d-4d74-983e-19a62c690fc1.md
 Deadline: Thu 10 Dec 2026 11:59 IST.
 
 ## How to run locally

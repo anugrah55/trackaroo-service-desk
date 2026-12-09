@@ -78,3 +78,33 @@ def test_rules():
 def test_llm_json_parsing():
     assert llm.parse_json('```json\n{"a": 1}\n```') == {"a": 1}
     assert llm.parse_json('Sure! {"a": 2} hope this helps') == {"a": 2}
+
+
+def _tools_ok(calls):
+    def handler(req):
+        calls.append(req.url.path)
+        if req.url.path == "/customer_lookup":
+            return httpx.Response(404, json={"error": "not_found"})
+        return httpx.Response(200, json={"ticket_id": "T00042", "slot_id": None, "status": "open"})
+    return handler
+
+
+def test_unexpected_crash_still_returns_valid_ticket(monkeypatch):
+    calls = []
+    monkeypatch.setattr(pipeline, "Tools", lambda d, s: fake_tools(_tools_ok(calls)))
+
+    async def boom(*a, **k):
+        raise RuntimeError("unexpected")
+    monkeypatch.setattr(pipeline, "_process", boom)
+    legal = json.loads((ROOT / "dev/labelled/threads/D028.json").read_text())
+    ticket, _ = asyncio.run(pipeline.process(legal))
+    assert not list(SCHEMA.iter_errors(ticket))
+    assert ticket["needs_human"] and ticket["booking"]["ticket_id"] == "T00042"
+    assert ticket["escalation"] == {"escalate": True, "reason": "legal_threat"}
+    assert calls.count("/create_ticket") == 1
+
+
+def test_keyword_escalation_priority():
+    assert rules.keyword_escalation("Brakes failing, and I will go to consumer court") == "legal_threat"
+    assert rules.keyword_escalation("there was smoke from the bonnet") == "safety_risk"
+    assert rules.keyword_escalation("Thanks, see you Monday") == "none"

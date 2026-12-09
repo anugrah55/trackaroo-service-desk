@@ -130,7 +130,7 @@ async def complete_json(system: str, user: str, deadline: float, usage: dict,
                 if effort:
                     body["reasoning_effort"] = effort
                 try:
-                    r = await client.post(cfg["url"], json=body,
+                    r = await client.post(cfg["url"], json=body, timeout=min(45.0, deadline - time.monotonic() - 5),
                                           headers={"Authorization": f"Bearer {cfg['key']}"})
                 except httpx.TransportError as e:
                     errors.append(f"{model}: {type(e).__name__}")
@@ -164,6 +164,8 @@ async def complete_json(system: str, user: str, deadline: float, usage: dict,
                 content = (j.get("choices") or [{}])[0].get("message", {}).get("content") or ""
                 try:
                     data = parse_json(content)
+                    if not isinstance(data, dict):
+                        raise ValueError("not a JSON object")
                 except (json.JSONDecodeError, ValueError):
                     errors.append(f"{model}: bad JSON")
                     continue

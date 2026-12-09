@@ -16,8 +16,8 @@
 ## Rate limits
 - **Pacing:** `LLM_RPM` spaces requests.
 - **Short 429:** wait out `retry-after` and retry the same model.
-- **Daily-cap 429:** that model cools down and the fallback chain answers (`LLM_FALLBACK_MODEL`: 2.5 Flash → 3.5 Flash → 2.5 Flash-Lite, each with its own quota).
-- **Every model out:** the ticket is built from rules, marked `needs_human: true`, and still created within 120 s.
+- **Daily-cap 429:** that model cools down and the fallback chain answers (`LLM_FALLBACK_MODEL`: 2.5 Flash-Lite → 3.5 Flash → 2.5 Flash, each with its own quota). 2.5 Flash goes last because it once misbooked.
+- **Every model out:** the ticket is built from rules (with keyword escalation for court, lawyer, police, brakes, smoke and similar), marked `needs_human: true`, and still created within 120 s. Any unexpected exception takes the same path, so the response is never an HTTP 500. Every LLM and tool request is capped to the time left in the budget.
 - **Dev cache:** an on-disk cache saves quota and reports each call's original usage. An early bug cached fallback answers under the primary key and mixed models within a run; it's fixed.
 
 ## Robustness

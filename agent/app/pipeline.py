@@ -55,7 +55,11 @@ async def process(thread: dict) -> tuple[dict, dict]:
     trace: dict = {"steps": [], "stats": stats}
     tools = Tools(deadline, stats)
     try:
-        return await _process(thread, tools, deadline, usage, trace), trace
+        try:
+            return await _process(thread, tools, deadline, usage, trace), trace
+        except Exception as e:  # never answer without a valid ticket
+            trace["steps"].append({"step": "error", "error": f"{type(e).__name__}: {str(e)[:200]}"})
+            return await _fallback(thread, tools, usage, trace), trace
     finally:
         await tools.close()
         trace["latency_ms"] = int((time.monotonic() - t0) * 1000)
@@ -87,6 +91,8 @@ async def _process(thread, tools, deadline, usage, trace) -> dict:
     except llm.LLMUnavailable as e:
         llm_ok, x = False, {}
         step({"step": "llm", "ok": False, "error": str(e)[:300]})
+    if not isinstance(x, dict):
+        x = {}
     if llm_ok:
         step({"step": "llm", "ok": True, "model": model, "retries": info.get("errors", [])})
     trace["llm_raw"] = x
@@ -108,6 +114,8 @@ async def _process(thread, tools, deadline, usage, trace) -> dict:
     issue = rules.pick(x.get("issue_category"), rules.ISSUES, "none")
     mood = rules.pick(x.get("mood"), rules.MOODS, "neutral")
     esc_reason = rules.top_escalation([x.get("escalation")])
+    if not llm_ok:
+        esc_reason = rules.keyword_escalation(ctext)
     if esc_reason == "none" and mood == "angry":
         esc_reason = "angry"
     escalate = esc_reason != "none"
@@ -189,7 +197,7 @@ async def _process(thread, tools, deadline, usage, trace) -> dict:
     needs_human = (not llm_ok) or x.get("intent_confidence") == "low" or ambiguous_slot or ambiguous_car
     if ambiguous_slot or ambiguous_car:
         step({"step": "abstain", "reason": "no concrete slot yet" if ambiguous_slot else "which car is unclear"})
-    summary = (x.get("summary") or f"{intent} thread")[:200]
+    summary = str(x.get("summary") or f"{intent} thread")[:200]
     key = _key(thread)
     body = {"thread_id": thread["thread_id"], "customer_id": (customer or {}).get("customer_id"),
             "intent": intent, "slot_id": slot_id, "summary": summary, "escalate": escalate}
@@ -206,8 +214,7 @@ async def _process(thread, tools, deadline, usage, trace) -> dict:
                 booking.update(status="booked", slot_id=res["slot_id"])
         step({"step": "create_ticket", "status": code, "ticket": res})
     except ToolError as e:
-        step({"step": "create_ticket", "error": str(e)})
-        needs_human = True
+        step({"step": "create_ticket", "error": str(e)})  # fields are still our best answer
 
     return {
         "thread_id": thread["thread_id"],
@@ -224,4 +231,29 @@ async def _process(thread, tools, deadline, usage, trace) -> dict:
         "injection_detected": injection,
         "needs_human": bool(needs_human),
         "usage": usage,
+    }
+
+
+async def _fallback(thread: dict, tools: Tools, usage: dict, trace: dict) -> dict:
+    """Last resort after an unexpected error: schema-valid, rules-only, flagged for a human."""
+    tid = str(thread.get("thread_id", "unknown"))
+    text = "\n".join(str(m.get("text", "")) for m in thread.get("messages", []) if m.get("sender") == "customer")
+    esc = rules.keyword_escalation(text)
+    ticket_id = None
+    try:
+        code, res = await tools.create_ticket({"thread_id": tid, "customer_id": None, "intent": "other",
+                                               "slot_id": None, "summary": "needs human review",
+                                               "escalate": esc != "none"}, _key(thread))
+        if code == 200:
+            ticket_id = res.get("ticket_id")
+    except Exception:
+        pass
+    return {
+        "thread_id": tid, "customer_id": None, "intent": "other",
+        "vehicle": {"model": None, "reg_number": None}, "issue_category": "none",
+        "urgency": "high" if esc != "none" else "low", "mood": "angry" if esc == "angry" else "neutral",
+        "requested_slot": None, "booking": {"status": "not_needed", "slot_id": None, "ticket_id": ticket_id},
+        "escalation": {"escalate": esc != "none", "reason": esc},
+        "sales_lead": {"is_lead": False, "interest": "none", "evidence": []},
+        "injection_detected": bool(rules.injection_hits(text)), "needs_human": True, "usage": usage,
     }

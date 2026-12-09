@@ -142,3 +142,15 @@ def model_from_text(text: str) -> str | None:
     low = text.lower()
     hits = [(low.find(k), v) for k, v in MODELS.items() if re.search(r"\b" + re.escape(k) + r"\b", low)]
     return min(hits)[1] if hits else None
+
+
+# Used only when no LLM answered: keep escalation recall from dropping to zero.
+ESC_KEYWORDS = {
+    "legal_threat": r"consumer (court|forum)|\blawyer|\badvocate|legal notice|\bFIR\b|police|\bsue\b|वकील|कोर्ट|पुलिस",
+    "safety_risk": r"brake(s)? (fail|not working|gone)|spongy|\bsmoke|\bfire\b|unsafe|not safe|accident|stalled|engine (died|band)|धुआं|आग",
+    "angry": r"\bcheat|\bfraud|thie(f|ves)|worst|pathetic|bakwas|chor\b|review (dal|post|likh)|google review|1 ?star|one star",
+}
+
+
+def keyword_escalation(text: str) -> str:
+    return top_escalation([k for k, rx in ESC_KEYWORDS.items() if re.search(rx, text, re.I)])
