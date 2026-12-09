@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import time
 from pathlib import Path
 
@@ -53,6 +54,10 @@ async def process_thread(request: Request):
         rec = {"ticket": ticket, "trace": trace, "thread": thread, "received_at": time.time(),
                "handover": ticket["escalation"]["escalate"] or ticket["needs_human"]}
         FEED.append(rec)
+        if os.getenv("TRACE_DIR"):  # dev only: keep the agent's reasoning trail per thread
+            Path(os.environ["TRACE_DIR"]).mkdir(parents=True, exist_ok=True)
+            (Path(os.environ["TRACE_DIR"]) / f"{thread['thread_id']}.json").write_text(
+                json.dumps(trace, ensure_ascii=False, indent=1))
         del FEED[:-500]
         fut.set_result(rec)
         _publish({"type": "ticket", "data": rec})

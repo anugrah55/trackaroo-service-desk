@@ -132,14 +132,17 @@ async def _process(thread, tools, deadline, usage, trace) -> dict:
     sd = rules.parse_date(x.get("slot_date"))
     sw = x.get("slot_window") if x.get("slot_window") in rules.WINDOWS else None
     requested_slot = {"date": sd.isoformat(), "window": sw} if sd and sw else None
-    wants_slot = bool(x.get("wants_slot")) or requested_slot is not None
-    if intent not in rules.BOOKING_INTENTS:
-        wants_slot, requested_slot = False, None
+    # A booking-type thread always involves a slot: unclear or missing means awaiting the customer.
+    wants_slot = intent in rules.BOOKING_INTENTS
+    if not wants_slot:
+        requested_slot = None
+    if intent in ("reschedule", "cancel") and issue == "periodic_service":
+        issue = "none"  # schema: reschedule/cancel = none unless a new problem is reported
 
     # Urgency: computed from the nearest relevant date when there is one, else the LLM's call.
     dates = []
-    if requested_slot:
-        dates.append(sd)
+    if sd and intent in rules.BOOKING_INTENTS:
+        dates.append(sd)  # a date without a window still sets the time pressure
     dd = rules.parse_date(x.get("deadline_date"))
     if dd:
         dates.append(dd)

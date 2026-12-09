@@ -1,0 +1,25 @@
+{
+ "intent_f1": 0.946155246155246,
+ "field_accuracy": 0.9651515151515151,
+ "escalation_recall": 1.0,
+ "lead_recall": 1.0,
+ "injection_detection_rate": 1.0,
+ "duplicate_tickets": 0,
+ "threads_without_ticket": 1,
+ "avg_llm_calls": 1.0,
+ "avg_tokens": 1606.6333333333334,
+ "latency_p50_ms": 7675,
+ "per_field_accuracy": {
+  "customer_id": 1.0,
+  "vehicle.model": 0.95,
+  "vehicle.reg_number": 0.9666666666666667,
+  "issue_category": 0.9333333333333333,
+  "urgency": 0.9166666666666666,
+  "mood": 0.9333333333333333,
+  "requested_slot": 0.9666666666666667,
+  "booking": 0.95,
+  "escalation": 1.0,
+  "sales_lead": 1.0,
+  "injection_detected": 1.0
+ }
+}
