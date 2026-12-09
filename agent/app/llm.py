@@ -94,7 +94,8 @@ def parse_json(text: str) -> dict:
         return json.loads(m.group(0))
 
 
-async def complete_json(system: str, user: str, deadline: float, usage: dict) -> tuple[dict, str]:
+async def complete_json(system: str, user: str, deadline: float, usage: dict,
+                        info: dict | None = None) -> tuple[dict, str]:
     """Return (parsed JSON, model used). Adds to usage. Raises LLMUnavailable."""
     cfg = config()
     if not cfg["key"]:
@@ -170,5 +171,7 @@ async def complete_json(system: str, user: str, deadline: float, usage: dict) ->
                     cache_path.parent.mkdir(parents=True, exist_ok=True)
                     cache_path.write_text(json.dumps({"model": model, "data": data, "usage": {
                         "prompt_tokens": pt, "completion_tokens": ct}}))
+                if info is not None:
+                    info["errors"] = errors  # 429s and fallbacks, for the trace/cockpit
                 return data, model
     raise LLMUnavailable("; ".join(errors) or "no model available")

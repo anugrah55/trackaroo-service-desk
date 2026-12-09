@@ -80,15 +80,15 @@ async def _process(thread, tools, deadline, usage, trace) -> dict:
     trace["customer_name"] = (customer or {}).get("name")
 
     # 2. One LLM call.
-    llm_ok, model = True, None
+    llm_ok, model, info = True, None, {}
     try:
         x, model = await llm.complete_json(SYSTEM, build_user(thread, rules.calendar_table(now), customer),
-                                           deadline, usage)
+                                           deadline, usage, info)
     except llm.LLMUnavailable as e:
         llm_ok, x = False, {}
         step({"step": "llm", "ok": False, "error": str(e)[:300]})
     if llm_ok:
-        step({"step": "llm", "ok": True, "model": model})
+        step({"step": "llm", "ok": True, "model": model, "retries": info.get("errors", [])})
     trace["llm_raw"] = x
 
     # A reg the model heard (e.g. spoken in a voice note) can still identify the customer.
