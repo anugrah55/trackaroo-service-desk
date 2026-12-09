@@ -133,8 +133,9 @@ async def _process(thread, tools, deadline, usage, trace) -> dict:
     sw = x.get("slot_window") if x.get("slot_window") in rules.WINDOWS else None
     requested_slot = {"date": sd.isoformat(), "window": sw} if sd and sw else None
     # A booking-type thread always involves a slot: unclear or missing means awaiting the customer.
-    wants_slot = intent in rules.BOOKING_INTENTS
-    if not wants_slot:
+    # Escalated threads go to a human first: we never auto-book those.
+    wants_slot = intent in rules.BOOKING_INTENTS and not escalate
+    if intent not in rules.BOOKING_INTENTS:
         requested_slot = None
     if intent in ("reschedule", "cancel") and issue == "periodic_service":
         issue = "none"  # schema: reschedule/cancel = none unless a new problem is reported
