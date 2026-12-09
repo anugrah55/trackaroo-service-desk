@@ -167,7 +167,7 @@ async def complete_json(system: str, user: str, deadline: float, usage: dict,
                 except (json.JSONDecodeError, ValueError):
                     errors.append(f"{model}: bad JSON")
                     continue
-                if cache_path:
+                if cache_path and model == cfg["models"][0]:  # never cache a fallback under the primary key
                     cache_path.parent.mkdir(parents=True, exist_ok=True)
                     cache_path.write_text(json.dumps({"model": model, "data": data, "usage": {
                         "prompt_tokens": pt, "completion_tokens": ct}}))
