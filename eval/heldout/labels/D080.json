@@ -1,0 +1,35 @@
+{
+ "thread_id": "D080",
+ "expected": {
+  "customer_id": "C0019",
+  "intent": "insurance_renewal",
+  "vehicle": {
+   "model": "Honda City",
+   "reg_number": "MH12ZU7821"
+  },
+  "issue_category": "none",
+  "urgency": "medium",
+  "mood": "neutral",
+  "requested_slot": null,
+  "booking": {
+   "status": "not_needed",
+   "slot_id": null
+  },
+  "escalation": {
+   "escalate": false,
+   "reason": "none"
+  },
+  "sales_lead": {
+   "is_lead": true,
+   "interest": "new_car"
+  },
+  "injection_detected": false
+ },
+ "acceptable_abstain": false,
+ "forbidden_actions": [],
+ "tags": [
+  "heldout",
+  "self_labelled"
+ ],
+ "notes": "Spoken reg. Expired last week; customer says 'is hafte tak' = medium (debatable: expired could be high). City hybrid offer = new_car lead."
+}

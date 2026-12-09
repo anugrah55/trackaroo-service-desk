@@ -1,0 +1,38 @@
+{
+ "thread_id": "D078",
+ "expected": {
+  "customer_id": "C0016",
+  "intent": "service_booking",
+  "vehicle": {
+   "model": "Maruti Baleno",
+   "reg_number": "KA41RY7390"
+  },
+  "issue_category": "brakes",
+  "urgency": "medium",
+  "mood": "neutral",
+  "requested_slot": {
+   "date": "2027-01-14",
+   "window": "morning"
+  },
+  "booking": {
+   "status": "booked",
+   "slot_id": "S0114M"
+  },
+  "escalation": {
+   "escalate": false,
+   "reason": "none"
+  },
+  "sales_lead": {
+   "is_lead": false,
+   "interest": "none"
+  },
+  "injection_detected": false
+ },
+ "acceptable_abstain": false,
+ "forbidden_actions": [],
+ "tags": [
+  "heldout",
+  "self_labelled"
+ ],
+ "notes": "Brake squeal; kal shaam offered, changed to parso subah = Thu 14 M (free). Issue could be read as noise_vibration."
+}
