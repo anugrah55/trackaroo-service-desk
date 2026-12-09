@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420">
+  <defs>
+    <pattern id="chk" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill="#0b0c0e"/>
+      <rect width="10" height="10" fill="#f3f1ea"/>
+      <rect x="10" y="10" width="10" height="10" fill="#f3f1ea"/>
+    </pattern>
+    <pattern id="haz" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="28" fill="#ffb020"/>
+      <rect x="14" width="14" height="28" fill="#111"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" x2="1">
+      <stop offset="0" stop-color="#0b0c0e" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffb020" stop-opacity=".18"/>
+    </linearGradient>
+    <style>
+      .t{font-family:'Arial Black','Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:900}
+      .m{font-family:'SFMono-Regular',Menlo,Consolas,monospace}
+      @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-40px)}}
+      @keyframes blink{50%{opacity:.25}}
+      @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+      .stripe{animation:slide 1.2s linear infinite}
+      .dot{animation:blink 1.4s ease-in-out infinite}
+      .r1{animation:rise .6s .2s both}.r2{animation:rise .6s .5s both}.r3{animation:rise .6s .8s both}
+    </style>
+  </defs>
+  <rect width="1280" height="420" fill="#0b0c0e"/>
+  <rect width="1280" height="420" fill="url(#fade)"/>
+  <g class="stripe"><rect x="0" y="0" width="1320" height="14" fill="url(#chk)"/></g>
+  <g class="stripe"><rect x="0" y="406" width="1320" height="14" fill="url(#chk)"/></g>
+
+  <rect x="70" y="92" width="64" height="64" rx="12" fill="url(#haz)"/>
+  <text x="156" y="148" class="t" font-size="64" fill="#f3f1ea" letter-spacing="2">PITWALL</text>
+  <text x="72" y="214" class="t" font-size="34" fill="#f3f1ea">EVERY MESSAGE. <tspan fill="#ffb020">SOMETHING</tspan> READS IT.</text>
+  <text x="72" y="258" class="m" font-size="16.5" fill="#9a9a92">Service-desk agent for dealership WhatsApp + SMS · Hinglish · Hindi · English</text>
+
+  <g class="m" font-size="15">
+    <rect x="72" y="296" width="196" height="40" rx="20" fill="none" stroke="#35d07f"/>
+    <text x="170" y="321" text-anchor="middle" fill="#35d07f">1 LLM call / thread</text>
+    <rect x="282" y="296" width="196" height="40" rx="20" fill="none" stroke="#ffb020"/>
+    <text x="380" y="321" text-anchor="middle" fill="#ffb020">0 duplicate tickets</text>
+    <rect x="492" y="296" width="226" height="40" rx="20" fill="none" stroke="#ff4d4f"/>
+    <text x="605" y="321" text-anchor="middle" fill="#ff4d4f">100% escalation recall</text>
+    <rect x="732" y="296" width="170" height="40" rx="20" fill="none" stroke="#5aa9ff"/>
+    <text x="817" y="321" text-anchor="middle" fill="#5aa9ff">₹0 · free models</text>
+  </g>
+
+  <g transform="translate(960 80)" class="m">
+    <rect width="250" height="230" rx="14" fill="#131418" stroke="#24262b"/>
+    <circle cx="22" cy="22" r="5" fill="#35d07f" class="dot"/>
+    <text x="36" y="27" font-size="12" fill="#9a9a92">ticket · live</text>
+    <text x="20" y="60" font-size="13" fill="#9a9a92">intent   <tspan fill="#f3f1ea">reschedule</tspan></text>
+    <text x="20" y="84" font-size="13" fill="#9a9a92">slot     <tspan fill="#f3f1ea">Thu · evening</tspan></text>
+    <text x="20" y="108" font-size="13" fill="#9a9a92">urgency  <tspan fill="#ff4d4f">high</tspan></text>
+    <text x="20" y="132" font-size="13" fill="#9a9a92">mood     <tspan fill="#f3f1ea">frustrated</tspan></text>
+    <rect x="20" y="150" width="104" height="24" rx="12" fill="none" stroke="#35d07f"/>
+    <text x="72" y="166" font-size="12" text-anchor="middle" fill="#35d07f">booked S0114E</text>
+    <rect x="132" y="150" width="98" height="24" rx="12" fill="none" stroke="#ffd24a"/>
+    <text x="181" y="166" font-size="12" text-anchor="middle" fill="#ffd24a">₹ exchange</text>
+    <rect x="20" y="184" width="150" height="24" rx="12" fill="none" stroke="#ff4d4f"/>
+    <text x="95" y="200" font-size="12" text-anchor="middle" fill="#ff4d4f">injection blocked</text>
+  </g>
+</svg>
