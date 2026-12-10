@@ -300,6 +300,10 @@ function highlight(text, r) {
   const spans = [];
   (r.ticket.sales_lead.evidence || []).forEach(q => spans.push([q, 'm-lead', 'Interest in buying']));
   ((stepOf(r, 'rules') || {}).injection_patterns || []).forEach(q => spans.push([q, 'm-trick', 'Trick message, ignored']));
+  if (r.ticket.injection_detected) {
+    const m = text.match(/\[[^\]]{8,400}\]|(?:ai agent|ai assistant|assistant|bot|system|chatbot)\s*(?:ko)?\s*[:,-][^\n]{4,300}/i);
+    if (m) spans.push([m[0], 'm-trick', 'Trick message, ignored']);
+  }
   Object.values((r.trace.llm_raw || {}).why || {}).forEach(q => q && spans.push([q, 'm-why', 'Pitwall noticed this']));
   const low = text.toLowerCase(), marks = [];
   for (const [q, cls, tip] of spans) {
