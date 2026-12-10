@@ -55,7 +55,7 @@
 | ❔ **Help** | A three-step intro on first visit, available again any time from **Help**. |
 | ▶️ **Try it** | "Load today's sample messages" feeds sample chats through the real agent, so anyone can try it on the live URL. The raw ticket JSON is under *Show technical data*. |
 
-**The landing page (`/`)** sells it to dealership owners. Its numbers come from `results.json`, not marketing copy.
+**The landing page (`/`)** is written for a dealership owner in plain words: what it does, a real Hinglish example on the first screen, three steps, and results with the technical metric name under each plain label. It has one button, **Try the demo**, everywhere. Its numbers come from `results.json`, not marketing copy.
 
 <p align="center"><img src="docs/media/landing.gif" alt="Landing page" width="85%"></p>
 
