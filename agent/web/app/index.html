@@ -327,7 +327,7 @@ function renderWork() {
   if (!r) { $('#work').innerHTML = `<div class="empty"><h1>All done for now 🎉</h1><p>Nobody is waiting. New messages will show up on the left.</p></div>`; return; }
   const t = r.ticket, p = plan(r), done = DONE.has(t.thread_id);
   const car = [t.vehicle.model, t.vehicle.reg_number].filter(Boolean).join(' · ') || 'Car not known';
-  const mainBtn = p.main.kind === 'call' ? `<a class="big" href="tel:${esc(phone(r))}">${esc(p.main.text)}</a>`
+  const mainBtn = p.main.kind === 'call' ? `<a class="big" id="callBtn" data-num="${esc(prettyPhone(phone(r)))}" href="tel:${esc(phone(r))}">${esc(p.main.text)}</a>`
     : `<button class="big" id="mainAct">${esc(p.main.text)}</button>`;
   const hasNext = flatOrder().some(x => x.ticket.thread_id !== t.thread_id && !DONE.has(x.ticket.thread_id));
   let lastDay = '';
@@ -482,6 +482,7 @@ document.addEventListener('click', e => {
   const id = t.id;
   if (t.classList.contains('person')) return select(t.dataset.id);
   if (id === 'mainAct') return doMain();
+  if (id === 'callBtn') { navigator.clipboard?.writeText(t.dataset.num).catch(() => {}); toast(`Number ${t.dataset.num} copied. Call from your phone if the laptop can't.`); return; }
   if (id === 'nextBtn') return markDoneAndNext();
   if (id === 'undoDone') { DONE.delete(SEL); saveSets(); renderList(); renderWork(); return; }
   if (id === 'handoverBtn') return handover();
