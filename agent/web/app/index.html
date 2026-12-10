@@ -203,7 +203,7 @@ const saveSets = () => { localStorage.setItem('pitwall-done', JSON.stringify([..
 
 /* ---------- plain-language helpers ---------- */
 const WANTS = {service_booking: 'Wants a service', reschedule: 'Wants to change their booking', cancel: 'Wants to cancel their booking',
-  pickup_drop: 'Wants the car picked up', complaint: 'Has a complaint', insurance_renewal: 'Insurance renewal',
+  pickup_drop: 'Wants pickup or drop', complaint: 'Has a complaint', insurance_renewal: 'Insurance renewal',
   payment_query: 'Question about the bill', status_query: 'Asking if the car is ready', other: 'General message'};
 const PROBLEM = {periodic_service: 'Regular service', brakes: 'Brakes', ac: 'AC', engine: 'Engine', electrical: 'Electrical / lights',
   battery: 'Battery', tyres: 'Tyres', body_paint: 'Dent or paint', noise_vibration: 'Noise or shaking', other: 'Other problem', none: '—'};
@@ -226,13 +226,13 @@ function when(slot) {
 function ago(ts) { const s = Math.max(0, Date.now() / 1000 - ts); return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : `${Math.floor(s / 3600)} hr ago`; }
 const isPickup = r => r.ticket.intent === 'pickup_drop';
 const stepOf = (r, k) => (r.trace.steps || []).find(s => s.step === k);
-const summary = r => (r.trace.llm_raw || {}).summary || WANTS[r.ticket.intent];
+const summary = r => ((r.trace.llm_raw || {}).summary || WANTS[r.ticket.intent]).replace(/\.$/, '');
 
 /* What should the advisor do with this customer? One answer, one main button. */
 function plan(r) {
   const t = r.ticket, nm = name(r), slotTxt = when(t.requested_slot), car = t.vehicle.model || 'car';
   const greet = first(r) ? `Namaste ${first(r)} ji` : 'Namaste';
-  const job = isPickup(r) ? 'pickup' : 'service';
+  const job = isPickup(r) ? 'pickup/drop' : 'service';
   if (t.escalation.escalate) return {tone: 'red', group: 'urgent', tag: REASON_TAG[t.escalation.reason],
     label: 'Urgent', title: `Call ${nm} now`,
     lines: [`The customer is ${REASON[t.escalation.reason]}. Please talk to them on the phone before replying in chat.`, 'Pitwall has also told the service manager.'],
@@ -251,7 +251,7 @@ function plan(r) {
   }
   if (t.sales_lead.is_lead && !SALES.has(t.thread_id)) return {tone: 'blue', group: 'todo', tag: BUY_TAG[t.sales_lead.interest],
     label: 'Possible sale', title: `${nm} is interested in ${BUY[t.sales_lead.interest]}`,
-    lines: [t.booking.status === 'booked' ? `Their ${job} is already booked for ${slotTxt}. Pass the sales interest to the sales team.` : 'Pass this to the sales team so they can call the customer.'],
+    lines: [summary(r) + '.', t.booking.status === 'booked' ? `Their ${job} is already booked for ${slotTxt}. Pass the sales interest to the sales team.` : 'Pass this to the sales team so they can call the customer.'],
     main: {kind: 'sales', text: '➜ Send to sales team'}};
   if (t.booking.status === 'awaiting_customer') return {tone: 'amber', group: 'todo', tag: 'Ask for another time', label: 'Needs you',
     title: `Ask ${nm} to pick another time`,
@@ -259,7 +259,7 @@ function plan(r) {
     main: {kind: 'copy', text: '📋 Copy reply message', msg: `${greet}, sorry, ${slotTxt || 'that time'} is not available. Which other day and time suits you? – Sharma Motors`}};
   if (t.booking.status === 'booked') return {tone: 'green', group: 'booked', tag: `Booked · ${slotTxt.split(',')[0]}`, label: 'Booked by Pitwall',
     title: `Booked for ${slotTxt}`,
-    lines: [`Pitwall booked the ${job} time ${nm} asked for. Send them a confirmation.`],
+    lines: [`Pitwall booked the ${job} for the time ${nm} asked for. Send them a confirmation.`],
     main: {kind: 'copy', text: '📋 Copy confirmation message', msg: `${greet}, your ${car} ${job} is confirmed for ${slotTxt}. See you then! – Sharma Motors`}};
   return {tone: 'grey', group: 'todo', tag: WANTS[t.intent], label: 'Reply', title: `Reply to ${nm}`,
     lines: [summary(r)], main: {kind: 'call', text: `📞 Call ${prettyPhone(phone(r))}`}};
@@ -505,7 +505,7 @@ function upsert(rec) {
   if (fresh || SEL === rec.ticket.thread_id) renderWork();
   if ($('#drawer').classList.contains('show')) renderDrawer();
 }
-function setLive(ok) { $('#dot').classList.toggle('on', ok); $('#statusTxt').textContent = ok ? 'Pitwall is running' : 'Reconnecting…'; }
+function setLive(ok) { $('#dot').classList.toggle('on', ok); $('#statusTxt').textContent = ok ? 'Running · today\'s numbers' : 'Reconnecting…'; }
 async function load() {
   try { FEED = await (await fetch('/api/tickets')).json(); } catch (e) { FEED = []; }
   const firstOpen = flatOrder().find(r => !DONE.has(r.ticket.thread_id));
