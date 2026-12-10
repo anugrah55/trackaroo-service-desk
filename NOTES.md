@@ -15,6 +15,7 @@ Deadline: Thu 10 Dec 2026 11:59 IST.
 - Final dev: intent F1 0.957, field 0.983, esc recall 1.0, 1 call, ~1965 tokens. Held-out (15, own labels): F1 1.0, field 0.982. results.json + eval/runs/ history.
 - Cockpit /app, landing / ("Pitwall"), README, DECISIONS (~1 page), offline tests (7 pass).
 - 2026-12-10: cockpit redesigned for non-technical advisors (one customer, one next step, plain words; tech detail in "Behind the scenes" drawer). Before/after shots in docs/media/{before,after}-*.jpeg. Done/sent-to-sales state is per-browser (localStorage).
+- 2026-12-10: landing page rewritten in plain words for dealership owners (light theme matching the cockpit, preview above the fold, one "Try the demo" CTA, no scroll-hidden sections). Shots: docs/media/landing-{before,after}-1366.jpeg.
 - docker compose up verified; deploy/Dockerfile (Render) verified locally on PORT=10000.
 - HF Docker Spaces need PRO -> switched to Render (render.yaml blueprint).
 
