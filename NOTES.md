@@ -13,7 +13,8 @@ Deadline: Thu 10 Dec 2026 11:59 IST.
 ## Done
 - Agent: rules + 1 Gemini call + flaky-tool client with idempotent tickets. Primary gemini-3.5-flash-lite (effort low); fallbacks 2.5-flash, 3.5-flash, 2.5-flash-lite.
 - Final dev: intent F1 0.957, field 0.983, esc recall 1.0, 1 call, ~1965 tokens. Held-out (15, own labels): F1 1.0, field 0.982. results.json + eval/runs/ history.
-- Cockpit /app, landing / ("Pitwall"), README, DECISIONS (~1 page), offline tests (5 pass).
+- Cockpit /app, landing / ("Pitwall"), README, DECISIONS (~1 page), offline tests (7 pass).
+- 2026-12-10: cockpit redesigned for non-technical advisors (one customer, one next step, plain words; tech detail in "Behind the scenes" drawer). Before/after shots in docs/media/{before,after}-*.jpeg. Done/sent-to-sales state is per-browser (localStorage).
 - docker compose up verified; deploy/Dockerfile (Render) verified locally on PORT=10000.
 - HF Docker Spaces need PRO -> switched to Render (render.yaml blueprint).
 
