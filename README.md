@@ -33,27 +33,27 @@
 
 ## 🏁 See it work
 
-**The Service Advisor cockpit (`/app`).** 14 real-looking threads go through the live agent: escalations float to the top, leads glow gold, injections get struck out, and every decision shows the exact words it was based on.
+**The Service Advisor cockpit (`/app`).** Built for a service advisor at a dealership in a tier-2 or tier-3 city, on a laptop, all day. It's not a dashboard. It shows one customer at a time, gives a plain-words instruction ("Call Swati Gupta now"), offers one big button to do it, and a yellow **Done · next customer** button. The technical detail is still all there, one click away.
 
-<p align="center"><img src="docs/media/cockpit.gif" alt="Cockpit processing a sample inbox" width="100%"></p>
+<p align="center"><img src="docs/media/cockpit.gif" alt="Cockpit: loading the sample inbox and working through customers" width="100%"></p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/cockpit.png" alt="Escalated angry customer with the why panel"><br><sub><b>Escalation.</b> A "1 star on Google + insta pe photos" threat is routed to the manager, with the quote that triggered it.</sub></td>
-<td width="50%"><img src="docs/media/cockpit-lead.png" alt="Hidden sales lead with evidence"><br><sub><b>Hidden lead.</b> Extended-warranty interest found inside a service chat, with verbatim evidence for the sales team.</sub></td>
+<td width="50%"><img src="docs/media/cockpit.png" alt="Angry customer: call now"><br><sub><b>Urgent.</b> A "1 star on Google + insta pe photos" threat goes to the top under <i>Call now</i>, with the phone number on the button and the words that triggered it highlighted.</sub></td>
+<td width="50%"><img src="docs/media/cockpit-lead.png" alt="Possible sale with the Behind the scenes panel"><br><sub><b>Possible sale + "How did Pitwall decide this?"</b> Extended-warranty interest found inside an insurance chat. The side panel quotes the customer's exact words and lists every step in plain language.</sub></td>
 </tr>
 </table>
 
-| Cockpit feature | What it does |
+| What the advisor sees | How it works |
 |---|---|
-| ⚡ **Live queue** | Tickets stream in over server-sent events, sorted worst first: escalated, then human, then leads. |
-| 🖍️ **Highlighted chat** | 🟦 words the agent relied on · 🟨 sales-lead evidence · 🟥 injection (struck out) · 🟪 reg numbers |
-| ❓ **"Why?" panel** | Exact quotes behind the intent, slot, mood and escalation. |
-| 🧭 **Agent trace** | Customer lookup, model used, slot check, ticket ID, tool retries and idempotent replays. |
-| 📟 **Live meters** | LLM calls and tokens per thread (green under target), p50 latency, tool retries survived. |
-| ☎️ **One-key handover** | `h` hands the thread to a human, `s` sends the lead to sales, `c` copies the JSON. |
-| ⌨️ **Keyboard first** | `j`/`k` to move, `1`–`6` to filter, `/` to search, `?` for help. |
-| ▶️ **Run sample inbox** | Feeds sample threads through the real agent, so anyone can try it on the live URL. |
+| 🧑‍🔧 **One customer, one next step** | A coloured box per customer: red *Call now*, amber *Needs you*, blue *Possible sale*, green *Booked by Pitwall*. It shows one main button (call, copy a ready WhatsApp reply, send to sales) and **Done · next customer**. |
+| ⚡ **Live queue** | Chats stream in over server-sent events into three plain groups: *Call now*, *To do*, *Booked by Pitwall*. Finished customers fold into *Done*. |
+| 🖍️ **Highlighted chat** | 🟨 what Pitwall noticed · 🟩 interest in buying · 🟥 trick message (struck out, with a warning banner) |
+| ❓ **Why panel** | "How did Pitwall decide this?" opens *Behind the scenes*: the exact quotes behind each decision, and a numbered step list (customer found, AI read the chat, calendar checked, job card saved, duplicate safely recognised). |
+| 📟 **Live meter** | The *Running · today's numbers* button: AI checks and tokens per chat against target, typical time, system hiccups fixed automatically, bookings, escalations and sales found. |
+| ☎️ **One-click handover** | *Pass to manager instead* on every customer (`POST /api/handover`). Urgent ones are passed automatically. |
+| ❔ **Help** | A three-step intro on first visit, available again any time from **Help**. |
+| ▶️ **Try it** | "Load today's sample messages" feeds sample chats through the real agent, so anyone can try it on the live URL. The raw ticket JSON is under *Show technical data*. |
 
 **The landing page (`/`)** sells it to dealership owners. Its numbers come from `results.json`, not marketing copy.
 
